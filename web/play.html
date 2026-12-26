@@ -1,0 +1,477 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#0c1015" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <link rel="icon" type="image/png" href="favicon.png" />
+  <title>PLASMA MILITIA</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div id="portrait-guard">
+    <svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="#ebb44c" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="2" width="14" height="20" rx="2"/><path d="M12 18h.01"/></svg>
+    <strong style="letter-spacing:0.06em">ROTATE TO LANDSCAPE</strong>
+  </div>
+
+  <div id="app">
+    <canvas id="arena-canvas"></canvas>
+    <div id="slomo-tint"></div>
+    <div id="damage-vignette"></div>
+    <div id="backdrop-tint" class="backdrop-tint"></div>
+
+    <!-- SPLASH -->
+    <section id="screen-splash" class="screen active">
+      <img src="assets/icon.png" alt="Plasma Militia" class="splash-icon" />
+      <div style="font-size:20px;font-weight:900;letter-spacing:0.12em">PLASMA <span class="accent">MILITIA</span></div>
+      <div class="splash-bar"><div id="splash-fill" class="splash-bar-fill"></div></div>
+    </section>
+
+    <!-- MAIN MENU -->
+    <section id="screen-menu" class="screen">
+      <div class="between">
+        <div class="row">
+          <div class="player-chip">
+            <img src="assets/icon.png" alt="" />
+            <span class="vip-tag">VIP</span>
+            <input id="callsign-input" value="VIPER-01" maxlength="12" class="input" style="border:none;background:transparent;padding:2px 4px;width:90px;text-transform:uppercase;font-size:13px" />
+          </div>
+          <div class="credits-pill mono">∞ 999,999,999 CR</div>
+        </div>
+
+        <div class="row">
+          <a id="btn-web-apk" href="downloads/plasma-militia-release.apk" download class="btn" style="text-decoration:none" title="Download Android APK">APK</a>
+          <button data-goto="armory" class="btn btn-brass-outline">Armory</button>
+          <button data-goto="settings" class="btn btn-icon" title="Settings">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09c-.66 0-1.25.4-1.51 1z"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <div class="menu-center">
+        <div>
+          <h1 class="game-logo">PLASMA<br /><span>MILITIA</span></h1>
+          <div class="career-strip mono">
+            <span id="stat-career-kills">0</span> KILLS · <span id="stat-career-wins">0</span> WINS · LVL <span id="stat-unlocked-lvl">1</span>/100 · <span id="lan-ip-badge">LAN</span>
+          </div>
+        </div>
+
+        <div class="menu-actions">
+          <button data-goto="levels" class="btn btn-primary btn-lg">LEVELS (1-100)</button>
+          <button data-goto="freeroam" class="btn btn-lg btn-brass-outline">FREE ROAM</button>
+          <div class="grid-2">
+            <button id="btn-solo-play" class="btn">ARENA</button>
+            <button data-goto="lan" class="btn">1v1 / LAN</button>
+          </div>
+          <div class="grid-2">
+            <select id="menu-mode-select" title="Arena Mode">
+              <option value="ffa">FFA</option>
+              <option value="dm">DEATHMATCH</option>
+              <option value="tdm">TEAM DM</option>
+            </select>
+            <select id="menu-map-select" title="Map"></select>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ARMORY / SHOP / CHARACTER / VIP -->
+    <section id="screen-armory" class="screen" style="gap:10px">
+      <div class="between">
+        <div class="row">
+          <button data-goto="menu" class="btn btn-icon" title="Back">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg>
+          </button>
+          <strong style="font-size:15px;letter-spacing:0.06em">ARMORY &amp; SHOP</strong>
+          <span class="vip-tag">VIP ACTIVE</span>
+        </div>
+        <div class="credits-pill mono">∞ 999,999,999 CR</div>
+      </div>
+
+      <div class="tab-row">
+        <button class="tab-btn active" data-shop-tab="weapons">WEAPONS (100)</button>
+        <button class="tab-btn" data-shop-tab="chars">CHARS (24)</button>
+        <button class="tab-btn" data-shop-tab="gear">WEAR</button>
+        <button class="tab-btn" data-shop-tab="vip">VIP (5)</button>
+        <button class="tab-btn" data-shop-tab="lotto">SPIN &amp; LOTTO</button>
+      </div>
+      <div id="shop-cats" class="cat-row"></div>
+
+      <div id="shop-grid" class="shop-grid"></div>
+    </section>
+
+    <!-- CAMPAIGN LEVEL SELECT (100 LEVELS / 100 UNIQUE MAPS) -->
+    <section id="screen-levels" class="screen overlay-screen">
+      <div class="modal-card col" style="width:min(620px, 95vw)">
+        <div class="between">
+          <strong style="font-size:14px;letter-spacing:0.06em">CAMPAIGN · 100 SECTORS</strong>
+          <button data-goto="menu" class="btn" style="padding:6px 11px">Back</button>
+        </div>
+        <div class="tab-row" id="level-tier-tabs">
+          <button class="tab-btn active" data-lvl-tier="0">1-20</button>
+          <button class="tab-btn" data-lvl-tier="1">21-40</button>
+          <button class="tab-btn" data-lvl-tier="2">41-60</button>
+          <button class="tab-btn" data-lvl-tier="3">61-80</button>
+          <button class="tab-btn" data-lvl-tier="4">81-100</button>
+        </div>
+        <div id="level-grid" class="level-grid" style="grid-template-columns:repeat(4,1fr);max-height:58vh;overflow-y:auto;padding-right:3px"></div>
+      </div>
+    </section>
+
+    <!-- OPEN-WORLD FREE-ROAM CONFIG -->
+    <section id="screen-freeroam" class="screen overlay-screen">
+      <div class="modal-card col" style="width:min(480px, 94vw)">
+        <div class="between">
+          <strong style="font-size:14px;letter-spacing:0.06em">OPEN-WORLD FREE ROAM</strong>
+          <button data-goto="menu" class="btn" style="padding:6px 11px">Back</button>
+        </div>
+        <div class="grid-2">
+          <label class="col text-xs" style="gap:4px">
+            <span class="muted">World Size</span>
+            <select id="fr-world">
+              <option value="openworld" selected>Open World (14,000px)</option>
+              <option value="megaworld">Mega World (18,000px)</option>
+            </select>
+          </label>
+          <label class="col text-xs" style="gap:4px">
+            <span class="muted">Gravity</span>
+            <select id="fr-grav">
+              <option value="1" selected>Normal Gravity</option>
+              <option value="0.45">Low Moon</option>
+              <option value="0.12">Zero-G Float</option>
+            </select>
+          </label>
+        </div>
+        <div class="grid-3">
+          <label class="col text-xs" style="gap:4px">
+            <span class="muted">Bots</span>
+            <select id="fr-bots">
+              <option value="0">0 (Explore)</option>
+              <option value="4" selected>4 Bots</option>
+              <option value="8">8 Bots</option>
+              <option value="14">14 Bots</option>
+            </select>
+          </label>
+          <label class="col text-xs" style="gap:4px">
+            <span class="muted">Bot AI</span>
+            <select id="fr-botdiff">
+              <option value="passive">Passive</option>
+              <option value="easy" selected>Easy</option>
+              <option value="normal">Normal</option>
+              <option value="hard">Hard</option>
+            </select>
+          </label>
+          <label class="col text-xs" style="gap:4px">
+            <span class="muted">Player Dmg</span>
+            <select id="fr-dmg">
+              <option value="1" selected>1x Normal</option>
+              <option value="2">2x Heavy</option>
+              <option value="5">5x One-Shot</option>
+            </select>
+          </label>
+        </div>
+        <label class="between text-xs"><span>Unlimited Jetpack / Always Fly</span><input id="fr-inf-fly" type="checkbox" checked /></label>
+        <label class="between text-xs"><span>Unlimited Ammo &amp; Grenades</span><input id="fr-inf-ammo" type="checkbox" checked /></label>
+        <label class="between text-xs"><span>God Mode (Invincible)</span><input id="fr-god" type="checkbox" /></label>
+        <button id="btn-launch-freeroam" class="btn btn-primary" style="width:100%">LAUNCH FREE ROAM</button>
+      </div>
+    </section>
+
+    <!-- LAN MULTIPLAYER (Offline Hotspot + Wi-Fi LAN) -->
+    <section id="screen-lan" class="screen" style="gap:8px">
+      <div class="between">
+        <div class="row">
+          <button data-goto="menu" class="btn btn-icon" title="Back">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg>
+          </button>
+          <strong style="font-size:14px;letter-spacing:0.06em">OFFLINE 1v1 &amp; LAN</strong>
+        </div>
+        <button id="btn-refresh-lan" class="btn" style="padding:6px 12px">Scan</button>
+      </div>
+      <div class="panel text-xs steel" style="padding:7px 10px">
+        <strong class="accent">NO WI-FI / NO DATA:</strong> Phone 1 turns ON <strong>Personal Hotspot</strong> (Mobile Data OFF) → <strong>Host Room</strong>. Phone 2 connects to Host Hotspot → Tap <strong>Scan</strong> (auto-finds host).
+      </div>
+
+      <div class="lan-grid">
+        <div class="panel col" style="min-height:0">
+          <div id="lan-room-list" class="scroll-list"></div>
+          <div class="row">
+            <input id="direct-ip-input" class="input mono" style="flex:1" value="ws://192.168.43.1:7777/ws" placeholder="ws://192.168.43.1:7777/ws" />
+            <button id="btn-direct-join" class="btn btn-green">Join</button>
+          </div>
+        </div>
+
+        <div class="panel col" style="justify-content:space-between">
+          <div class="col">
+            <input id="host-room-name" class="input" style="width:100%;text-transform:uppercase" value="1V1 DUEL" maxlength="16" placeholder="Room Name" />
+            <div class="grid-2">
+              <select id="host-mode-select">
+                <option value="1v1" selected>1v1 Duel</option>
+                <option value="ffa">Free For All</option>
+                <option value="dm">Deathmatch</option>
+                <option value="tdm">Team DM</option>
+                <option value="freeroam">Free Roam Co-op</option>
+              </select>
+              <select id="host-map-select"></select>
+            </div>
+            <div class="grid-2">
+              <select id="host-time-select">
+                <option value="180">3 Min</option>
+                <option value="300" selected>5 Min</option>
+                <option value="9999">Endless</option>
+              </select>
+              <select id="host-bots-select">
+                <option value="0" selected>0 Bots (1v1)</option>
+                <option value="4">4 Bots</option>
+                <option value="6">6 Bots</option>
+              </select>
+            </div>
+          </div>
+          <button id="btn-host-room" class="btn btn-primary" style="width:100%">Host LAN Room</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ROOM LOBBY -->
+    <section id="screen-lobby" class="screen" style="gap:10px">
+      <div class="between">
+        <div class="row">
+          <button id="btn-leave-lobby" class="btn btn-icon" title="Leave">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg>
+          </button>
+          <div>
+            <div id="lobby-title" class="bold" style="font-size:15px">1V1 DUEL</div>
+            <div id="lobby-ip-text" class="text-xs mono muted">Local</div>
+          </div>
+        </div>
+        <div class="row">
+          <button id="btn-lobby-add-bot" class="btn">+ Bot</button>
+          <button id="btn-start-match" class="btn btn-green">Start</button>
+        </div>
+      </div>
+
+      <div class="lobby-grid">
+        <div class="panel col" style="min-height:0">
+          <div id="lobby-roster" class="scroll-list"></div>
+        </div>
+        <div class="panel col" style="justify-content:space-between">
+          <canvas id="minimap-preview" width="240" height="84" style="width:100%;border-radius:6px;background:#0c1015"></canvas>
+          <div class="between text-xs">
+            <strong id="lobby-map-name" style="color:#fbbf24">OUTPOST</strong>
+            <span id="lobby-net-state" class="muted">Waiting...</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- LIVE IN-GAME HUD (Compact Top-Right Weapon Switcher, Clean Bottom, Draggable Touch Controls) -->
+    <section id="screen-game" class="screen">
+      <!-- Top Bar -->
+      <div class="hud-top-bar">
+        <div class="hud-pill bars-wrap">
+          <div class="bar-row">
+            <svg class="bar-ico" width="11" height="11" viewBox="0 0 24 24" fill="#cbd5e1"><path d="M12 2L4 5v6.09c0 5.05 3.41 9.76 8 10.91 4.59-1.15 8-5.86 8-10.91V5l-8-3z"/></svg>
+            <div class="bar-track"><div id="hud-shield-bar" class="bar-fill bar-shield" style="width:100%"></div></div>
+          </div>
+          <div class="bar-row">
+            <svg class="bar-ico" width="11" height="11" viewBox="0 0 24 24" fill="#52b884"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+            <div class="bar-track"><div id="hud-hp-bar" class="bar-fill bar-hp" style="width:100%"></div></div>
+          </div>
+          <div class="bar-row">
+            <svg class="bar-ico" width="11" height="11" viewBox="0 0 24 24" fill="#ebb44c"><path d="M13 2L3 14h7l-1 8 10-12h-7l1-8z"/></svg>
+            <div class="bar-track"><div id="hud-fuel-bar" class="bar-fill bar-fuel" style="width:100%"></div></div>
+          </div>
+        </div>
+
+        <div class="hud-pill row mono bold" style="gap:9px;font-size:12px">
+          <span id="hud-mode-tag" class="steel" style="font-size:10px">LVL 1</span>
+          <span id="hud-timer">03:00</span>
+          <span id="hud-score-wrap" class="accent"><span id="hud-kills">0</span></span>
+          <span id="hud-fps-pill" class="muted" style="font-size:10px">60 FPS</span>
+        </div>
+
+        <div style="display:flex;flex-direction:column;align-items:flex-end">
+          <div class="row" style="gap:6px">
+            <div id="weapon-dock" class="hud-pill weapon-compact" title="Tap to switch weapon">
+              <div class="weapon-compact-row">
+                <button id="btn-prev-weapon" class="w-nav-btn" title="Prev">‹</button>
+                <img id="hud-weapon-img" src="assets/weapons/plasma.svg" alt="Weapon" class="weapon-art" />
+                <div class="weapon-meta">
+                  <span id="hud-weapon-name" class="bold steel" style="font-size:9px;letter-spacing:0.04em">PLASMA</span>
+                  <span id="hud-ammo-text" class="mono bold" style="font-size:11px">28/168</span>
+                </div>
+                <button id="btn-next-weapon" class="w-nav-btn" title="Next">›</button>
+              </div>
+              <div id="reload-track" class="reload-track"><div id="reload-fill" class="reload-fill"></div></div>
+            </div>
+            <button id="btn-pause" class="btn btn-icon" style="pointer-events:auto" title="Pause">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/></svg>
+            </button>
+          </div>
+          <div id="hud-killfeed" class="killfeed"></div>
+        </div>
+      </div>
+
+      <!-- HUD Layout Editor Toolbar (Full Customization: Super Small 35% to Super Big 220%, Opacity, Hide/Show) -->
+      <div id="hud-editor-bar">
+        <strong id="hud-sel-name" class="text-xs accent">JET</strong>
+        <button id="preset-thumb" class="btn" style="padding:4px 7px;font-size:10px">2-Thumb</button>
+        <button id="preset-claw" class="btn" style="padding:4px 7px;font-size:10px">3-Claw</button>
+        <button id="preset-pro" class="btn" style="padding:4px 7px;font-size:10px">4-Finger</button>
+        <label class="row text-xs" style="gap:4px">
+          <span>Size</span>
+          <input id="hud-scale-slider" type="range" min="35" max="220" value="100" style="width:74px" />
+          <span id="hud-scale-val" class="mono" style="font-size:10px;min-width:30px">100%</span>
+        </label>
+        <label class="row text-xs" style="gap:4px">
+          <span>Alpha</span>
+          <input id="hud-alpha-slider" type="range" min="25" max="100" value="100" style="width:58px" />
+        </label>
+        <button id="btn-hud-toggle-vis" class="btn" style="padding:4px 7px;font-size:10px">Hide</button>
+        <button id="btn-hud-reset" class="btn" style="padding:4px 7px;font-size:10px">Reset</button>
+        <button id="btn-hud-done" class="btn btn-green" style="padding:4px 10px;font-size:10px">Save</button>
+      </div>
+
+      <div id="streak-banner">DOUBLE KILL</div>
+      <div id="toast-banner"></div>
+
+      <!-- Draggable 3D Touch Controls (No bottom weapon clutter!) -->
+      <div id="left-stick" data-hud="leftStick" class="stick-base hud-ctrl">
+        <div id="left-knob" class="stick-knob"></div>
+      </div>
+      <button id="btn-jet" data-hud="jet" class="circle-btn btn-jet hud-ctrl" title="Jetpack">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="currentColor"><path d="M13 2L3 14h7l-1 8 10-12h-7l1-8z"/></svg>
+        <small style="font-size:8px">JET</small>
+      </button>
+      <button id="btn-slomo" data-hud="slomo" class="circle-btn hud-ctrl" title="Time Warp (Z)">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+      </button>
+      <button id="btn-power" data-hud="power" class="circle-btn btn-brass-outline hud-ctrl" title="Character Power (F)">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.9 6.3L22 9.3l-5 4.8 1.2 6.9L12 17.8 5.8 21 7 14.1 2 9.3l7.1-1L12 2z"/></svg>
+        <small id="hud-pwr-cd" style="font-size:8px">PWR</small>
+      </button>
+
+      <button id="btn-dash" data-hud="dash" class="circle-btn hud-ctrl" title="Dash (Shift)">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m13 5 7 7-7 7"/></svg>
+      </button>
+      <button id="btn-reload" data-hud="reload" class="circle-btn hud-ctrl" title="Reload (R)">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg>
+      </button>
+      <button id="btn-grenade" data-hud="grenade" class="circle-btn btn-frag hud-ctrl" title="Frag (G)">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="14" r="7"/><path d="M12 7V4"/><path d="M9 4h6"/><path d="M15 4l3 2"/></svg>
+        <small id="hud-grenades">4</small>
+      </button>
+      <div id="right-stick" data-hud="rightStick" class="stick-base hud-ctrl">
+        <div id="right-knob" class="stick-knob"></div>
+      </div>
+    </section>
+
+    <!-- PAUSE / SCOREBOARD -->
+    <section id="screen-pause" class="screen overlay-screen">
+      <div class="modal-card col">
+        <div class="between">
+          <strong id="pause-title" style="font-size:15px">PAUSED</strong>
+          <button id="btn-resume" class="btn btn-primary">Resume</button>
+        </div>
+        <table>
+          <thead><tr><th>#</th><th>Player</th><th class="right">K</th><th class="right">D</th></tr></thead>
+          <tbody id="scoreboard-body"></tbody>
+        </table>
+        <div class="between">
+          <div class="row">
+            <button id="btn-pause-hud" class="btn btn-brass-outline">Edit HUD</button>
+            <button data-goto="settings" class="btn btn-icon" title="Settings">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09c-.66 0-1.25.4-1.51 1z"/></svg>
+            </button>
+            <button id="btn-restart-match" class="btn">Restart</button>
+          </div>
+          <button id="btn-quit-match" class="btn btn-danger">Quit</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- MATCH OVER / LEVEL CLEAR -->
+    <section id="screen-victory" class="screen overlay-screen">
+      <div class="modal-card col" style="text-align:center">
+        <h2 id="victory-headline" class="accent" style="margin:0;font-size:22px;font-weight:900">LEVEL CLEAR</h2>
+        <div class="grid-3">
+          <div class="panel"><div id="end-kills" class="mono bold accent" style="font-size:20px">0</div><div class="text-xs muted">KILLS</div></div>
+          <div class="panel"><div id="end-deaths" class="mono bold steel" style="font-size:20px">0</div><div class="text-xs muted">DEATHS</div></div>
+          <div class="panel"><div id="end-kd" class="mono bold" style="font-size:20px">0.0</div><div class="text-xs muted">K/D</div></div>
+        </div>
+        <div class="row" style="justify-content:center">
+          <button id="btn-next-level" class="btn btn-green" style="display:none">Next Level</button>
+          <button id="btn-rematch" class="btn btn-primary">Again</button>
+          <button id="btn-end-menu" class="btn">Menu</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- SETTINGS (Graphics, FPS, Jetpack, Customize HUD) -->
+    <section id="screen-settings" class="screen overlay-screen">
+      <div class="modal-card col">
+        <div class="between">
+          <strong style="font-size:15px">SETTINGS</strong>
+          <button id="btn-settings-close" class="btn btn-primary">Done</button>
+        </div>
+        <div class="grid-2">
+          <label class="col text-xs" style="gap:4px">
+            <span class="muted">Graphics</span>
+            <select id="opt-gfx">
+              <option value="low">Low (Ultra Fast)</option>
+              <option value="med" selected>Medium (60 FPS)</option>
+              <option value="high">High (HD)</option>
+            </select>
+          </label>
+          <label class="col text-xs" style="gap:4px">
+            <span class="muted">Max FPS</span>
+            <select id="opt-fps">
+              <option value="30">30 FPS</option>
+              <option value="60" selected>60 FPS</option>
+              <option value="90">90 FPS</option>
+              <option value="120">120 FPS</option>
+            </select>
+          </label>
+        </div>
+        <label class="between text-xs">
+          <span>Music Track</span>
+          <select id="opt-music" style="padding:4px 8px">
+            <option value="industrial" selected>Industrial Metal</option>
+            <option value="cyber">Cyber Drift</option>
+            <option value="stealth">Stealth Ops</option>
+            <option value="boss">Boss Overdrive</option>
+            <option value="off">Music OFF</option>
+          </select>
+        </label>
+        <label class="between text-xs">
+          <span>Jetpack Control</span>
+          <select id="opt-jetmode" style="padding:4px 8px">
+            <option value="hold">Hold Button</option>
+            <option value="toggle">Toggle ON/OFF</option>
+          </select>
+        </label>
+        <label class="between text-xs"><span>Show FPS Counter</span><input id="opt-showfps" type="checkbox" checked /></label>
+        <label class="between text-xs"><span>Haptics / Vibration</span><input id="opt-haptics" type="checkbox" checked /></label>
+        <label class="between text-xs"><span>Auto-Fire (Touch)</span><input id="opt-autofire" type="checkbox" checked /></label>
+        <label class="between text-xs"><span>Screen Shake</span><input id="opt-shake" type="checkbox" checked /></label>
+        <label class="between text-xs"><span>Mute Audio</span><input id="opt-mute" type="checkbox" /></label>
+        <div>
+          <div class="between text-xs"><span>SFX Volume</span><span id="val-sfx" class="mono">75%</span></div>
+          <input id="opt-sfx" type="range" min="0" max="100" value="75" style="width:100%" />
+        </div>
+        <div class="between" style="padding-top:6px;border-top:1px solid var(--line)">
+          <button id="btn-open-hud-editor" class="btn btn-primary">Customize Buttons</button>
+          <div class="row">
+            <button id="btn-fullscreen" class="btn">Full</button>
+            <button id="btn-reset-save" class="btn btn-danger">Reset</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script src="game.js"></script>
+</body>
+</html>

@@ -1,0 +1,44 @@
+plugins {
+    id 'com.android.application'
+}
+
+android {
+    namespace 'com.pvlm.ironmilitia'
+    compileSdk 35
+
+    defaultConfig {
+        applicationId "com.pvlm.ironmilitia"
+        minSdk 26
+        targetSdk 35
+        versionCode 2
+        versionName "2.0.0"
+    }
+
+    signingConfigs {
+        release {
+            storeFile file("../release.keystore")
+            storePassword "ironmilitia"
+            keyAlias "ironmilitia"
+            keyPassword "ironmilitia"
+        }
+    }
+
+    buildTypes {
+        debug {
+            applicationIdSuffix ".debug"
+            debuggable true
+        }
+        release {
+            minifyEnabled false
+            signingConfig signingConfigs.release
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
+
+dependencies {
+}

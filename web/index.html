@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0a0c10" />
+  <link rel="icon" type="image/png" href="favicon.png" />
+  <title>PLASMA MILITIA — 2.5D Tactical Jetpack Arena Shooter</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+    :root {
+      --bg: #0a0c10;
+      --card: linear-gradient(180deg, #232b38 0%, #131822 100%);
+      --line: rgba(255,255,255,0.11);
+      --line-hi: rgba(255,255,255,0.22);
+      --text: #edf1f7;
+      --muted: #8b96a8;
+      --steel: #b9c5d6;
+      --accent: #d4962a;
+      --accent-hi: #ebb44c;
+      --accent-dark: #5c3a04;
+      --green: #3c996b;
+      --green-dark: #1f593c;
+    }
+    html, body {
+      margin: 0; padding: 0; background: var(--bg); color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      line-height: 1.5;
+    }
+    a { color: inherit; text-decoration: none; }
+    .wrap { max-width: 1080px; margin: 0 auto; padding: 0 18px; }
+
+    /* Top Nav */
+    header {
+      position: sticky; top: 0; z-index: 20;
+      background: rgba(10, 12, 16, 0.92);
+      border-bottom: 1px solid var(--line);
+    }
+    .nav { display: flex; align-items: center; justify-content: space-between; height: 60px; gap: 12px; }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 900; letter-spacing: 0.08em; font-size: 16px; }
+    .brand img { width: 34px; height: 34px; border-radius: 8px; border: 1px solid var(--line-hi); }
+    .brand span { color: var(--accent-hi); }
+
+    /* 3D Buttons */
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      padding: 11px 18px; border-radius: 9px; font-weight: 900; font-size: 13px;
+      letter-spacing: 0.05em; text-transform: uppercase; cursor: pointer;
+      border: 1px solid var(--line-hi);
+      background: linear-gradient(180deg, #323d4f 0%, #1a212d 52%, #121720 100%);
+      color: var(--text);
+      box-shadow: 0 4px 0 #07090d, 0 8px 18px rgba(0,0,0,0.55), inset 0 1px 0 rgba(255,255,255,0.25);
+      transition: transform 0.06s ease, filter 0.1s ease;
+    }
+    .btn:hover { filter: brightness(1.1); }
+    .btn:active { transform: translateY(3px); box-shadow: 0 1px 0 #07090d; }
+    .btn-primary {
+      background: linear-gradient(180deg, #f3c462 0%, #d4962a 52%, #a66d0e 100%);
+      color: #140f05; border-color: rgba(255,232,170,0.65);
+      box-shadow: 0 4px 0 var(--accent-dark), 0 10px 22px rgba(0,0,0,0.58), inset 0 1px 0 rgba(255,255,255,0.55);
+    }
+    .btn-green {
+      background: linear-gradient(180deg, #56c28b 0%, var(--green) 55%, #2a734e 100%);
+      color: #071b11; border-color: rgba(167,243,208,0.45);
+      box-shadow: 0 4px 0 var(--green-dark), 0 10px 22px rgba(0,0,0,0.55), inset 0 1px 0 rgba(255,255,255,0.4);
+    }
+
+    /* Hero */
+    .hero {
+      position: relative; overflow: hidden;
+      background: linear-gradient(110deg, rgba(10,12,16,0.95) 0%, rgba(10,12,16,0.72) 55%, rgba(10,12,16,0.42) 100%),
+                  url('assets/outpost.jpg') center/cover no-repeat;
+      border-bottom: 1px solid var(--line);
+      padding: 58px 0 52px;
+    }
+    .hero-grid { display: grid; grid-template-columns: 1.25fr 0.75fr; gap: 28px; align-items: center; }
+    .badge {
+      display: inline-block; padding: 4px 10px; border-radius: 6px;
+      background: rgba(212,150,42,0.16); border: 1px solid rgba(212,150,42,0.5);
+      color: var(--accent-hi); font-size: 11px; font-weight: 800; letter-spacing: 0.08em;
+      margin-bottom: 14px;
+    }
+    h1 {
+      margin: 0 0 12px; font-size: clamp(36px, 6.2vw, 64px); line-height: 0.94; font-weight: 900;
+      letter-spacing: -0.02em;
+      text-shadow: 0 1px 0 #94a3b8, 0 2px 0 #475569, 0 4px 0 #07090d, 0 10px 26px rgba(0,0,0,0.85);
+    }
+    h1 span { color: var(--accent-hi); text-shadow: 0 1px 0 #c4871e, 0 3px 0 #4a2e04, 0 5px 0 #07090d; }
+    .lead { color: var(--steel); font-size: 15px; max-width: 540px; margin: 0 0 22px; }
+    .cta-row { display: flex; flex-wrap: wrap; gap: 12px; }
+    .hero-card {
+      background: var(--card); border: 1px solid var(--line); border-top-color: var(--line-hi);
+      border-radius: 14px; padding: 16px;
+      box-shadow: 0 7px 0 #06080c, 0 22px 50px rgba(0,0,0,0.75), inset 0 1px 0 rgba(255,255,255,0.16);
+    }
+    .hero-card img.stage { width: 100%; border-radius: 9px; border: 1px solid var(--line); display: block; margin-bottom: 12px; }
+    .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-top: 28px; }
+    .stat-box {
+      background: var(--card); border: 1px solid var(--line); border-top-color: var(--line-hi);
+      border-radius: 10px; padding: 12px; text-align: center;
+      box-shadow: 0 4px 0 #07090d, inset 0 1px 0 rgba(255,255,255,0.12);
+    }
+    .stat-num { font-size: 22px; font-weight: 900; color: var(--accent-hi); font-family: ui-monospace, monospace; }
+    .stat-lbl { font-size: 11px; color: var(--muted); font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; }
+
+    /* Sections */
+    section { padding: 40px 0; }
+    h2 { margin: 0 0 16px; font-size: 22px; font-weight: 900; letter-spacing: 0.04em; text-transform: uppercase; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+    .card {
+      background: var(--card); border: 1px solid var(--line); border-top-color: var(--line-hi);
+      border-radius: 12px; padding: 16px;
+      box-shadow: 0 5px 0 #07090d, 0 12px 28px rgba(0,0,0,0.5), inset 0 1px 0 rgba(255,255,255,0.14);
+    }
+    .card h3 { margin: 0 0 6px; font-size: 14px; font-weight: 900; color: var(--accent-hi); letter-spacing: 0.04em; text-transform: uppercase; }
+    .card p { margin: 0; font-size: 13px; color: var(--steel); }
+
+    .arsenal-strip {
+      display: grid; grid-template-columns: repeat(6, 1fr); gap: 10px;
+    }
+    .wep-tile {
+      background: var(--card); border: 1px solid var(--line); border-top-color: var(--line-hi);
+      border-radius: 10px; padding: 10px; text-align: center;
+      box-shadow: 0 4px 0 #07090d, inset 0 1px 0 rgba(255,255,255,0.12);
+    }
+    .wep-tile img { width: 100%; height: 34px; object-fit: contain; filter: drop-shadow(0 4px 6px rgba(0,0,0,0.75)); }
+    .wep-tile div { font-size: 10px; font-weight: 800; color: var(--steel); margin-top: 6px; }
+
+    .hotspot-box {
+      background: var(--card); border: 1px solid rgba(212,150,42,0.5);
+      border-radius: 12px; padding: 18px;
+      box-shadow: 0 5px 0 #07090d, inset 0 1px 0 rgba(255,255,255,0.14);
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px;
+    }
+    footer {
+      border-top: 1px solid var(--line); padding: 24px 0; color: var(--muted); font-size: 12px;
+      display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px;
+    }
+
+    @media (max-width: 820px) {
+      .hero-grid, .grid-3 { grid-template-columns: 1fr; }
+      .stats { grid-template-columns: repeat(2, 1fr); }
+      .arsenal-strip { grid-template-columns: repeat(3, 1fr); }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap nav">
+      <a href="/" class="brand">
+        <img src="assets/icon.png" alt="Plasma Militia" />
+        <div>PLASMA <span>MILITIA</span></div>
+      </a>
+      <div style="display:flex;gap:8px">
+        <a href="downloads/plasma-militia-release.apk" download class="btn" style="padding:8px 12px;font-size:11px">Download APK</a>
+        <a href="play.html" class="btn btn-primary" style="padding:8px 14px;font-size:11px">Play Web</a>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <div class="hero">
+      <div class="wrap">
+        <div class="hero-grid">
+          <div>
+            <div class="badge">ANDROID APK · BROWSER · OFFLINE 1v1 LAN</div>
+            <h1>PLASMA<br /><span>MILITIA</span></h1>
+            <p class="lead">
+              High-speed 2.5D tactical jetpack shooter inspired by classic arena combat. Battle through 100 procedural sectors, explore 18,000px Open-World Free-Roam, equip 100 weapons and 24 operators with active powers, or duel friends 1v1 offline via Mobile Hotspot with zero Wi-Fi and zero mobile data.
+            </p>
+            <div class="cta-row">
+              <a href="play.html" class="btn btn-primary">Play Now in Browser</a>
+              <a href="downloads/plasma-militia-release.apk" download class="btn btn-green">Download Android APK (1.2 MB)</a>
+            </div>
+          </div>
+          <div class="hero-card">
+            <img src="assets/hightower.jpg" alt="Plasma Militia Arena" class="stage" />
+            <div style="display:flex;justify-content:space-between;align-items:center;font-size:12px">
+              <strong style="color:#ebb44c">VERSION 10 · 60/120 FPS</strong>
+              <span style="color:#8b96a8">Android 8.0+ · Chrome · Edge · Firefox</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="stats">
+          <div class="stat-box"><div class="stat-num">100</div><div class="stat-lbl">Weapons</div></div>
+          <div class="stat-box"><div class="stat-num">24</div><div class="stat-lbl">Operators &amp; 10 Powers</div></div>
+          <div class="stat-box"><div class="stat-num">100</div><div class="stat-lbl">Maps &amp; Sectors</div></div>
+          <div class="stat-box"><div class="stat-num">0 MB</div><div class="stat-lbl">Data Needed (LAN)</div></div>
+        </div>
+      </div>
+    </div>
+
+    <section class="wrap">
+      <h2>3D Tactical Arsenal (100 Weapons)</h2>
+      <div class="arsenal-strip">
+        <div class="wep-tile"><img src="assets/weapons/plasma.svg" alt="Plasma" /><div>PLASMA MK-II</div></div>
+        <div class="wep-tile"><img src="assets/weapons/railgun.svg" alt="Railgun" /><div>RAILGUN</div></div>
+        <div class="wep-tile"><img src="assets/weapons/minigun.svg" alt="Minigun" /><div>VULCAN MINIGUN</div></div>
+        <div class="wep-tile"><img src="assets/weapons/tesla.svg" alt="Tesla" /><div>TESLA ARC</div></div>
+        <div class="wep-tile"><img src="assets/weapons/bfg.svg" alt="BFG" /><div>NOVA BFG</div></div>
+        <div class="wep-tile"><img src="assets/weapons/omega.svg" alt="Omega" /><div>OMEGA CANNON</div></div>
+      </div>
+    </section>
+
+    <section class="wrap" style="padding-top:10px">
+      <h2>Game Features</h2>
+      <div class="grid-3">
+        <div class="card">
+          <h3>100 Levels &amp; 100 Unique Maps</h3>
+          <p>Deterministic procedural maps with varying widths (3,800px–9,600px), 8 architectural layouts, moving elevators, jump pads, lasers, and bosses every 5 levels.</p>
+        </div>
+        <div class="card">
+          <h3>24 Characters &amp; 10 Powers</h3>
+          <p>Unlock 24 operators with unique passive stats and active powers: Overdrive, Iron Dome, Phase Cloak, Nova Blast, Time Freeze, Orbital Strike, Gravity Well, and more.</p>
+        </div>
+        <div class="card">
+          <h3>Open-World Free-Roam</h3>
+          <p>Launch 14,000px or 18,000px sandbox worlds with live toggles for Unlimited Jetpack / Always Fly, Unlimited Ammo, God Mode, Moon/Zero-G Gravity, and custom Bot AI.</p>
+        </div>
+        <div class="card">
+          <h3>Custom HUD &amp; 60–120 FPS</h3>
+          <p>Drag, drop, and resize every touch control (2-Thumb or 3-Finger Claw presets), choose Low/Med/High graphics, and cap FPS at 30, 60, 90, or 120.</p>
+        </div>
+        <div class="card">
+          <h3>Spatial Audio &amp; 4 Music Tracks</h3>
+          <p>Distinct weapon sound signatures, distance-attenuated nearby enemy gunfire (silent when far), 4 switchable procedural soundtracks, and gameplay-only haptics.</p>
+        </div>
+        <div class="card">
+          <h3>5 VIP Tiers, Spin &amp; Lotto</h3>
+          <p>Claim Bronze through Sovereign VIP perks, spin the Tactical Prize Wheel, play Lucky 3-Digit Lotto, and equip custom armor suits, laser visors, and jetpack trails.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="wrap" style="padding-top:6px">
+      <div class="hotspot-box">
+        <div style="max-width:660px">
+          <h3 style="margin:0 0 6px;color:#ebb44c;font-size:15px">OFFLINE 1v1 LAN — NO WI-FI, NO MOBILE DATA</h3>
+          <p style="margin:0;font-size:13px;color:#b9c5d6">
+            <strong>Phone 1 (Host):</strong> Turn ON Personal Hotspot (Mobile Data OFF) → open Plasma Militia APK → <strong>1v1 / LAN</strong> → <strong>Host LAN Room</strong>.<br />
+            <strong>Phone 2 (Join):</strong> Connect to Phone 1's Hotspot → <strong>1v1 / LAN</strong> → tap <strong>Scan</strong> (auto-discovers host in &lt;0.3s).
+          </p>
+        </div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap">
+          <a href="downloads/plasma-militia-release.apk" download class="btn btn-green">Release APK</a>
+          <a href="downloads/plasma-militia-debug.apk" download class="btn">Debug APK</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="wrap">
+    <div><strong>PLASMA MILITIA</strong> · plasma-militia.pvlm.site</div>
+    <div style="display:flex;gap:16px">
+      <a href="play.html" style="color:#ebb44c;font-weight:700">Play Web Game</a>
+      <a href="downloads/plasma-militia-release.apk" download>Download Android APK</a>
+    </div>
+  </footer>
+</body>
+</html>
